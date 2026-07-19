@@ -1,0 +1,783 @@
+/* ==========================================================================
+   Journal Publishing Service - Enhancements layer
+   ==========================================================================
+   Loaded AFTER style.css. This file only ADDS or OVERRIDES; nothing in
+   style.css is edited or removed, so the existing design is preserved.
+
+   1. Motion tokens & accessibility
+   2. Sticky header
+   3. Premium hover effects
+   4. Mobile side-drawer
+   5. Contact modal
+   6. Form component additions
+   7. Responsive repairs (320px -> 4K)
+   8. Fluid typography & spacing
+   9. Scroll-reveal animations
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. MOTION TOKENS & ACCESSIBILITY
+   ========================================================================== */
+:root {
+    --ease-out-soft: cubic-bezier(.22, .61, .36, 1);
+    --transition-base: all 0.3s ease;
+    --header-height: 76px;
+    --drawer-width: 300px;
+}
+
+/* Keyboard-only skip link */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 1200;
+    padding: 10px 18px;
+    background-color: var(--brand);
+    color: #FFFFFF;
+    border-radius: 0 0 var(--radius-sm) 0;
+}
+
+.skip-link:focus {
+    left: 0;
+    color: #FFFFFF;
+}
+
+/* Visible focus ring for keyboard users */
+.nav-link:focus-visible,
+.btn:focus-visible,
+.connect-input:focus-visible,
+.nav-drawer-close:focus-visible,
+.slider-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   2. STICKY HEADER
+   ==========================================================================
+   style.css sets .site-header { position: absolute } so it floats over the
+   hero. Switching to fixed keeps it out of document flow - the layout below
+   is untouched - while letting it follow the scroll.
+   ========================================================================== */
+.site-header {
+    position: fixed;
+    transition: background-color .35s var(--ease-out-soft),
+                box-shadow .35s var(--ease-out-soft),
+                padding .35s var(--ease-out-soft);
+    will-change: background-color;
+}
+
+/* Applied by ui.js once the page is scrolled past the hero top */
+.site-header.is-stuck {
+    background-color: rgba(10, 4, 23, .92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(10, 4, 23, .35);
+}
+
+.site-header.is-stuck .site-navbar {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* Slide the bar away when scrolling down, bring it back on scroll up */
+.site-header.is-hidden {
+    transform: translateY(-100%);
+    transition: transform .35s var(--ease-out-soft);
+}
+
+.site-header:not(.is-hidden) {
+    transform: translateY(0);
+    transition: transform .35s var(--ease-out-soft),
+                background-color .35s var(--ease-out-soft),
+                box-shadow .35s var(--ease-out-soft);
+}
+
+
+/* ==========================================================================
+   3. PREMIUM HOVER EFFECTS
+   ==========================================================================
+   All effects use transform/opacity/colour only - never width, margin or
+   padding - so hovering never shifts the layout.
+   ========================================================================== */
+
+/* Nav links: underline wipes out from the centre */
+.main-menu .nav-link {
+    position: relative;
+    transition: var(--transition-base);
+}
+
+.main-menu .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 2px;
+    height: 2px;
+    background-color: var(--brand);
+    border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform .3s var(--ease-out-soft);
+}
+
+.main-menu .nav-link:hover::after,
+.main-menu .nav-link.active::after {
+    transform: scaleX(1);
+}
+
+/* Buttons: subtle lift + brand glow */
+.btn {
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition-base);
+}
+
+.btn-brand:hover,
+.btn-brand:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(242, 101, 34, .35);
+}
+
+.btn-brand:active {
+    transform: translateY(0);
+}
+
+.btn-outline-brand:hover,
+.btn-outline-light-brand:hover {
+    transform: translateY(-2px);
+}
+
+/* Sheen sweep across brand buttons */
+.btn-brand::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 40%;
+    background: linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, .28) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: skewX(-18deg);
+    transition: left .55s var(--ease-out-soft);
+    pointer-events: none;
+}
+
+.btn-brand:hover::before {
+    left: 120%;
+}
+
+/* Keep button text above the sheen */
+.btn-brand > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Cards: lift a touch further, with a softer shadow */
+.service-card,
+.info-card,
+.pillar-card,
+.feature-card {
+    transition: transform .35s var(--ease-out-soft), box-shadow .35s var(--ease-out-soft);
+}
+
+/* Logo strip: desaturate until hovered */
+.logo-strip-item img {
+    transition: transform .3s var(--ease-out-soft), opacity .3s ease;
+}
+
+.logo-strip-item img:hover {
+    transform: translateY(-3px) scale(1.04);
+}
+
+/* Footer links */
+.footer-nav a,
+.footer-social a {
+    transition: var(--transition-base);
+}
+
+
+/* ==========================================================================
+   4. MOBILE SIDE-DRAWER
+   ==========================================================================
+   Replaces the Bootstrap collapse panel below 992px. The desktop menu keeps
+   its original markup and classes and is simply hidden here.
+   ========================================================================== */
+
+/* Desktop nav wrapper - reproduces what .navbar-collapse provided */
+.site-nav-desktop {
+    display: flex;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-items: center;
+}
+
+.nav-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    width: var(--drawer-width);
+    max-width: 86vw;
+    height: 100%;
+    height: 100dvh;
+    padding: 22px 24px 32px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--dark-800);
+    box-shadow: -18px 0 45px rgba(10, 4, 23, .45);
+    transform: translateX(100%);
+    transition: transform .38s var(--ease-out-soft);
+}
+
+.nav-drawer.is-open {
+    transform: translateX(0);
+}
+
+.nav-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    background-color: rgba(10, 4, 23, .6);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity .38s var(--ease-out-soft);
+}
+
+.nav-drawer-backdrop.is-open {
+    opacity: 1;
+}
+
+.nav-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 22px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.nav-drawer-head .brand-logo {
+    height: 40px;
+}
+
+.nav-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    font-size: 16px;
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, .08);
+    border: 0;
+    border-radius: 50%;
+    transition: var(--transition-base);
+}
+
+.nav-drawer-close:hover {
+    background-color: var(--brand);
+    transform: rotate(90deg);
+}
+
+/* Links stagger in behind the panel */
+.nav-drawer-menu {
+    gap: 2px;
+    margin-bottom: 26px;
+}
+
+.nav-drawer-menu .nav-link {
+    display: block;
+    padding: 13px 0;
+    font-size: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    opacity: 0;
+    transform: translateX(18px);
+}
+
+.nav-drawer.is-open .nav-drawer-menu .nav-link {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity .4s var(--ease-out-soft), transform .4s var(--ease-out-soft);
+}
+
+.nav-drawer.is-open .nav-drawer-menu li:nth-child(1) .nav-link { transition-delay: .10s; }
+.nav-drawer.is-open .nav-drawer-menu li:nth-child(2) .nav-link { transition-delay: .16s; }
+.nav-drawer.is-open .nav-drawer-menu li:nth-child(3) .nav-link { transition-delay: .22s; }
+.nav-drawer.is-open .nav-drawer-menu li:nth-child(4) .nav-link { transition-delay: .28s; }
+.nav-drawer.is-open .nav-drawer-menu li:nth-child(5) .nav-link { transition-delay: .34s; }
+
+/* The drawer link underline would sit oddly - use a colour shift instead */
+.nav-drawer-menu .nav-link::after {
+    display: none;
+}
+
+.nav-drawer-cta {
+    width: 100%;
+    margin-top: auto;
+}
+
+/* Animated hamburger -> the icon rotates when the drawer is open */
+.drawer-toggle {
+    transition: var(--transition-base);
+}
+
+.drawer-toggle[aria-expanded="true"] {
+    transform: rotate(90deg);
+}
+
+/* Prevent background scrolling while the drawer is open */
+body.drawer-open {
+    overflow: hidden;
+}
+
+/* Desktop: no drawer, original menu visible */
+@media (min-width: 992px) {
+    .nav-drawer,
+    .nav-drawer-backdrop {
+        display: none !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .site-nav-desktop {
+        display: none !important;
+    }
+}
+
+
+/* ==========================================================================
+   5. CONTACT MODAL
+   ==========================================================================
+   Skinned so the embedded form looks exactly like the on-page section.
+   ========================================================================== */
+.contact-modal .contact-modal-content {
+    position: relative;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+}
+
+.contact-modal-body {
+    padding: 0;
+}
+
+/* Reuse the panel styling from the page section */
+.contact-modal .connect-panel {
+    margin-bottom: 0;
+}
+
+.contact-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 3;
+    opacity: .55;
+    transition: var(--transition-base);
+}
+
+.contact-modal-close:hover {
+    opacity: 1;
+    transform: rotate(90deg);
+}
+
+/* Gentle rise-in instead of Bootstrap's default drop */
+.contact-modal.fade .modal-dialog {
+    transform: translateY(24px) scale(.98);
+    transition: transform .38s var(--ease-out-soft), opacity .38s ease;
+}
+
+.contact-modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+
+/* ==========================================================================
+   6. FORM COMPONENT ADDITIONS
+   ========================================================================== */
+
+/* Honeypot - hidden from people, still reachable by bots */
+.connect-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.connect-input {
+    transition: var(--transition-base);
+}
+
+.connect-input:focus {
+    transform: translateY(-1px);
+}
+
+/* Server/AJAX feedback line */
+.connect-feedback {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 1px;
+}
+
+.connect-feedback:empty {
+    margin-top: 0;
+}
+
+.connect-feedback.is-success {
+    color: #1B7F53;
+}
+
+.connect-feedback.is-error {
+    color: #C0392B;
+}
+
+/* Busy state while the request is in flight */
+.connect-form.is-sending .connect-submit {
+    opacity: .75;
+    pointer-events: none;
+}
+
+.connect-form.is-sending .connect-submit .bi-rocket-takeoff {
+    animation: rocket-launch .9s var(--ease-out-soft) infinite;
+}
+
+@keyframes rocket-launch {
+    0%   { transform: translate(0, 0); opacity: 1; }
+    70%  { transform: translate(14px, -14px); opacity: 0; }
+    71%  { transform: translate(-10px, 10px); opacity: 0; }
+    100% { transform: translate(0, 0); opacity: 1; }
+}
+
+
+/* ==========================================================================
+   7. RESPONSIVE REPAIRS
+   ==========================================================================
+   Fixes found by measuring the live pages, not by guesswork.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   7.1 Horizontal overflow at narrow widths
+   .row.g-5 sets a 48px gutter, so rows sit at -24px while .container only
+   pads 12px - a 12px overflow each side at 320px. Scale the gutter down on
+   small screens instead of relying on body{overflow-x:hidden} to mask it.
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+    .row.g-5,
+    .row.g-lg-5 {
+        --bs-gutter-x: 1.5rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .row.g-5,
+    .row.g-lg-5,
+    .row.g-4 {
+        --bs-gutter-x: 1rem;
+    }
+}
+
+/* Belt and braces: nothing may exceed the viewport */
+html,
+body {
+    max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   7.2 Overlap offsets (were hardcoded negative pixel margins)
+   The overlap is intentional design, so it is kept - but expressed fluidly
+   so it scales with the viewport instead of breaking below ~600px.
+   -------------------------------------------------------------------------- */
+.logo-strip-section {
+    margin-top: clamp(-105px, -7vw, -28px);
+}
+
+.hero-section-center + .logo-strip-section {
+    margin-top: clamp(-55px, -4vw, -18px);
+}
+
+/* Desktop keeps the exact original values */
+@media (min-width: 1200px) {
+    .logo-strip-section {
+        margin-top: -105px;
+    }
+
+    .hero-section-center + .logo-strip-section {
+        margin-top: -55px;
+    }
+}
+
+/* The promo image lift is already reset below 992px in style.css; make the
+   desktop value fluid so it never collides on mid-size screens. */
+@media (min-width: 992px) {
+    .promo-image {
+        margin-top: clamp(-220px, -14vw, -60px);
+    }
+}
+
+@media (min-width: 1400px) {
+    .promo-image {
+        margin-top: -220px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   7.3 Media sizing - stop images dictating odd heights on small screens
+   -------------------------------------------------------------------------- */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.hero-blob img,
+.about-image-frame img,
+.intro-image img,
+.connect-image img,
+.promo-image img,
+.highlight-image img,
+.story-arch img {
+    display: block;
+    width: 100%;
+}
+
+@media (max-width: 575.98px) {
+    /* Keep tall portrait crops from dominating the viewport */
+    .story-arch img {
+        aspect-ratio: 4 / 5;
+    }
+
+    .connect-image img,
+    .intro-image img,
+    .highlight-image img {
+        max-height: 320px;
+        object-fit: cover;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   7.4 Small-screen spacing and text repairs
+   -------------------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    /* Long lorem strings could overflow their card */
+    .service-text,
+    .info-text,
+    .pillar-text,
+    .feature-text,
+    .testimonial-text,
+    .hero-text,
+    .section-text {
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+
+    /* Buttons were cramped side by side */
+    .hero-actions,
+    .about-actions,
+    .promo-actions,
+    .highlight-actions {
+        gap: 12px;
+    }
+
+    .logo-strip {
+        padding: 26px 14px;
+    }
+
+    .editors-banner {
+        padding: 26px 18px 18px;
+    }
+
+    .editors-title {
+        font-size: 18px;
+    }
+
+    .connect-panel {
+        padding: 22px 16px;
+    }
+
+    /* Slider arrows sat too wide for a 320px screen */
+    .slider-btn {
+        width: 44px;
+        height: 42px;
+    }
+}
+
+/* 320px specifically - the narrowest supported width */
+@media (max-width: 359.98px) {
+    .container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .hero-actions .btn,
+    .about-actions .btn {
+        width: 100%;
+    }
+
+    .logo-strip-item {
+        flex: 0 0 100%;
+    }
+
+    .footer-nav ul {
+        gap: 8px 18px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   7.5 Large screens - stop the layout stretching on 2K / 4K monitors
+   -------------------------------------------------------------------------- */
+@media (min-width: 1600px) {
+    .container {
+        max-width: 1400px;
+    }
+}
+
+@media (min-width: 2000px) {
+    .container {
+        max-width: 1560px;
+    }
+
+    /* Background art is sized for ~1920; let it cover without pixelating */
+    .hero-section,
+    .features-section,
+    .faq-section,
+    .site-footer,
+    .services-section-dark {
+        background-size: cover;
+    }
+}
+
+
+/* ==========================================================================
+   8. FLUID TYPOGRAPHY & SPACING
+   ==========================================================================
+   Upper bounds match the existing desktop sizes exactly, so nothing changes
+   at 1200px and above - only the steps between breakpoints become smooth.
+   ========================================================================== */
+.hero-title {
+    font-size: clamp(1.75rem, 1.2rem + 2.8vw, 3rem);        /* 28px -> 48px */
+}
+
+.section-title {
+    font-size: clamp(1.6rem, 1.15rem + 2.2vw, 2.5rem);      /* 26px -> 40px */
+}
+
+.faq-title {
+    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2rem);         /* 24px -> 32px */
+}
+
+.intro-title,
+.promo-title,
+.highlight-title,
+.connect-title,
+.cta-title {
+    font-size: clamp(1.35rem, 1rem + 1.5vw, 1.875rem);      /* 22px -> 30px */
+}
+
+.editors-title {
+    font-size: clamp(1.125rem, .95rem + .8vw, 1.5rem);      /* 18px -> 24px */
+}
+
+.marquee-item {
+    font-size: clamp(1rem, .8rem + .8vw, 1.375rem);         /* 16px -> 22px */
+}
+
+/* Fluid vertical rhythm between the existing 64px / 100px endpoints */
+:root {
+    --section-space: clamp(3.5rem, 2rem + 4vw, 6.25rem);    /* 56px -> 100px */
+}
+
+/* Hero padding scaled the same way (was 175px/190px fixed) */
+.hero-section {
+    padding-top: clamp(120px, 8vw + 90px, 175px);
+    padding-bottom: clamp(110px, 8vw + 95px, 190px);
+}
+
+
+/* ==========================================================================
+   9. SCROLL-REVEAL ANIMATIONS
+   ==========================================================================
+   ui.js adds .reveal-ready to <html>, so without JavaScript every element
+   stays visible - the animation is purely additive.
+   ========================================================================== */
+.reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .7s var(--ease-out-soft), transform .7s var(--ease-out-soft);
+    will-change: opacity, transform;
+}
+
+.reveal-ready [data-reveal="left"]  { transform: translateX(-28px); }
+.reveal-ready [data-reveal="right"] { transform: translateX(28px); }
+.reveal-ready [data-reveal="zoom"]  { transform: scale(.94); }
+
+.reveal-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* Children stagger in one after another */
+.reveal-ready [data-reveal-stagger] > * {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity .6s var(--ease-out-soft), transform .6s var(--ease-out-soft);
+}
+
+.reveal-ready [data-reveal-stagger].is-revealed > * {
+    opacity: 1;
+    transform: none;
+}
+
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(1) { transition-delay: .05s; }
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(2) { transition-delay: .12s; }
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(3) { transition-delay: .19s; }
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(4) { transition-delay: .26s; }
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(5) { transition-delay: .33s; }
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(6) { transition-delay: .40s; }
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(7) { transition-delay: .47s; }
+.reveal-ready [data-reveal-stagger].is-revealed > *:nth-child(8) { transition-delay: .54s; }
+
+/* Slow float on the hero artwork */
+@keyframes hero-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-14px); }
+}
+
+.hero-blob {
+    animation: hero-float 7s ease-in-out infinite;
+}
+
+
+/* ==========================================================================
+   REDUCED MOTION
+   Everything above degrades to a plain, static page.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal-ready [data-reveal],
+    .reveal-ready [data-reveal-stagger] > * {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .hero-blob {
+        animation: none;
+    }
+}
